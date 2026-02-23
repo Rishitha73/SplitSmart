@@ -1,5 +1,6 @@
 const Expense = require('../models/Expense');
 const Group = require('../models/Group');
+const User = require('../models/User');
 
 // @desc    Get splits for a group
 // @route   GET /api/groups/:groupId/splits
@@ -48,10 +49,73 @@ exports.getSplits = async (req, res) => {
       });
     });
 
+    // Create settlements using greedy algorithm
+    const debtors = [];
+    const creditors = [];
+
+    // Separate debtors and creditors
+    Object.entries(balances).forEach(([userId, balance]) => {
+      if (balance < -0.01) { // Small threshold for floating point
+        debtors.push({ userId, amount: Math.abs(balance) });
+      } else if (balance > 0.01) {
+        creditors.push({ userId, amount: balance });
+      }
+    });
+
+    // Sort: largest debt/credit first
+    debtors.sort((a, b) => b.amount - a.amount);
+    creditors.sort((a, b) => b.amount - a.amount);
+
+    const settlements = [];
+    let debtorIndex = 0;
+    let creditorIndex = 0;
+
+    // Greedy matching
+    while (debtorIndex < debtors.length && creditorIndex < creditors.length) {
+      const debtor = debtors[debtorIndex];
+      const creditor = creditors[creditorIndex];
+
+      const transferAmount = Math.min(debtor.amount, creditor.amount);
+
+      settlements.push({
+        from: debtor.userId,
+        to: creditor.userId,
+        amount: Math.round(transferAmount * 100) / 100 // Round to 2 decimals
+      });
+
+      debtor.amount -= transferAmount;
+      creditor.amount -= transferAmount;
+
+      if (debtor.amount <= 0.01) debtorIndex++;
+      if (creditor.amount <= 0.01) creditorIndex++;
+    }
+
+    // Populate user names for settlements
+    const userIds = [...new Set(settlements.flatMap(s => [s.from, s.to]))];
+    const users = await User.find({ _id: { $in: userIds } }).select('username');
+    
+    const userMap = {};
+    users.forEach(user => {
+      userMap[user._id.toString()] = user.username;
+    });
+
+    const settlementsWithNames = settlements.map(settlement => ({
+      from: {
+        id: settlement.from,
+        name: userMap[settlement.from] || 'Unknown'
+      },
+      to: {
+        id: settlement.to,
+        name: userMap[settlement.to] || 'Unknown'
+      },
+      amount: settlement.amount
+    }));
+
     res.json({
       success: true,
       data: {
-        balances
+        balances,
+        settlements: settlementsWithNames
       }
     });
   } catch (error) {
@@ -61,3 +125,4 @@ exports.getSplits = async (req, res) => {
     });
   }
 };
+
