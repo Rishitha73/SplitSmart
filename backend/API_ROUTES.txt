@@ -1,0 +1,165 @@
+===============================================
+SPLITSMART API ROUTES
+===============================================
+Base URL: http://localhost:5000
+
+===============================================
+AUTH ROUTES (/api/auth)
+===============================================
+
+1. POST /api/auth/register
+   - Description: Register a new user
+   - Access: Public
+   - Body: { "username": "string", "email": "string", "password": "string" }
+   - Returns: user data + JWT token
+
+2. POST /api/auth/login
+   - Description: Login user
+   - Access: Public
+   - Body: { "email": "string", "password": "string" }
+   - Returns: user data + JWT token
+
+3. GET /api/auth/me
+   - Description: Get current logged-in user
+   - Access: Private (requires token)
+   - Headers: Authorization: Bearer <token>
+   - Returns: current user data
+
+===============================================
+USER ROUTES (/api/users)
+===============================================
+
+4. POST /api/users
+   - Description: Create a new user (without token)
+   - Access: Public
+   - Body: { "username": "string", "email": "string", "password": "string" }
+   - Returns: user data (no token)
+
+5. GET /api/users
+   - Description: Get all users
+   - Access: Private (requires token)
+   - Headers: Authorization: Bearer <token>
+   - Returns: array of all users
+
+6. GET /api/users/:id
+   - Description: Get user by ID
+   - Access: Private (requires token)
+   - Headers: Authorization: Bearer <token>
+   - Returns: single user data
+
+7. PUT /api/users/:id
+   - Description: Update user profile
+   - Access: Private (requires token, own profile only)
+   - Headers: Authorization: Bearer <token>
+   - Body: { "username": "string", "email": "string", "avatar": "string" }
+   - Returns: updated user data
+
+===============================================
+GROUP ROUTES (/api/groups)
+===============================================
+
+8. POST /api/groups
+   - Description: Create a new group
+   - Access: Private (requires token)
+   - Headers: Authorization: Bearer <token>
+   - Body: { "name": "string", "description": "string", "members": [userId] }
+   - Returns: created group data
+
+9. GET /api/groups
+   - Description: Get all groups for logged-in user
+   - Access: Private (requires token)
+   - Headers: Authorization: Bearer <token>
+   - Returns: array of user's groups
+
+10. GET /api/groups/:id
+    - Description: Get single group by ID
+    - Access: Private (requires token)
+    - Headers: Authorization: Bearer <token>
+    - Returns: group data with members
+
+11. PUT /api/groups/:id
+    - Description: Update group details
+    - Access: Private (requires token)
+    - Headers: Authorization: Bearer <token>
+    - Body: { "name": "string", "description": "string" }
+    - Returns: updated group data
+
+12. DELETE /api/groups/:id
+    - Description: Delete a group
+    - Access: Private (requires token)
+    - Headers: Authorization: Bearer <token>
+    - Returns: success message
+
+13. POST /api/groups/:id/members
+    - Description: Add a member to group
+    - Access: Private (requires token)
+    - Headers: Authorization: Bearer <token>
+    - Body: { "userId": "string" }
+    - Returns: updated group data
+
+===============================================
+EXPENSE ROUTES (/api/expenses)
+===============================================
+
+14. POST /api/expenses
+    - Description: Create a new expense
+    - Access: Private (requires token)
+    - Headers: Authorization: Bearer <token>
+    - Body: { "groupId": "string", "description": "string", "amount": number, "paidBy": "userId", "splitAmong": [userId] }
+    - Returns: created expense data
+
+15. GET /api/expenses/group/:groupId
+    - Description: Get all expenses for a group
+    - Access: Private (requires token)
+    - Headers: Authorization: Bearer <token>
+    - Returns: array of group expenses
+
+16. GET /api/expenses/balance/:groupId
+    - Description: Get balance/settlement for a group
+    - Access: Private (requires token)
+    - Headers: Authorization: Bearer <token>
+    - Returns: balance data and who owes whom
+
+17. GET /api/expenses/:id
+    - Description: Get single expense by ID
+    - Access: Private (requires token)
+    - Headers: Authorization: Bearer <token>
+    - Returns: expense data
+
+18. PUT /api/expenses/:id
+    - Description: Update an expense
+    - Access: Private (requires token)
+    - Headers: Authorization: Bearer <token>
+    - Body: { "description": "string", "amount": number, "splitAmong": [userId] }
+    - Returns: updated expense data
+
+19. DELETE /api/expenses/:id
+    - Description: Delete an expense
+    - Access: Private (requires token)
+    - Headers: Authorization: Bearer <token>
+    - Returns: success message
+
+===============================================
+HEALTH CHECK
+===============================================
+
+20. GET /api/health
+    - Description: Check if API is running
+    - Access: Public
+    - Returns: { "status": "OK", "message": "SplitSmart API is running" }
+
+===============================================
+AUTHENTICATION
+===============================================
+
+For protected routes (marked as "Private"), include the JWT token in headers:
+
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+
+You get the token from:
+- POST /api/auth/register
+- POST /api/auth/login
+
+===============================================
+TOTAL ROUTES: 20
+===============================================

@@ -1,41 +1,32 @@
 const jwt = require('jsonwebtoken');
-const User = require('../models/User');
+require('dotenv').config();
 
-const protect = async (req, res, next) => {
+const protect = (req, res, next) => {
   let token;
 
+  // Get token from Authorization header: Bearer <token>
   if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
-    try {
-      // Get token from header
-      token = req.headers.authorization.split(' ')[1];
-
-      // Verify token
-      const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
-      // Get user from token
-      req.user = await User.findById(decoded.id).select('-password');
-
-      if (!req.user) {
-        return res.status(401).json({
-          success: false,
-          message: 'User not found'
-        });
-      }
-
-      next();
-    } catch (error) {
-      console.error(error);
-      return res.status(401).json({
-        success: false,
-        message: 'Not authorized, token failed'
-      });
-    }
+    token = req.headers.authorization.split(' ')[1];
   }
 
+  // If no token
   if (!token) {
     return res.status(401).json({
-      success: false,
       message: 'Not authorized, no token'
+    });
+  }
+
+  try {
+    // Verify token
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    
+    // Set req.user to decoded (contains id from payload)
+    req.user = decoded;
+    
+    next();
+  } catch (error) {
+    return res.status(401).json({
+      message: 'Not authorized, token failed'
     });
   }
 };

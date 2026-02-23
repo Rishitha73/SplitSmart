@@ -1,47 +1,27 @@
 const mongoose = require('mongoose');
 
 const expenseSchema = new mongoose.Schema({
+  group: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Group',
+    required: true
+  },
   description: {
-    type: String,
-    required: [true, 'Please provide a description'],
-    trim: true
+    type: String
   },
   amount: {
     type: Number,
-    required: [true, 'Please provide an amount'],
-    min: 0
+    required: true
   },
   paidBy: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
     required: true
   },
-  group: {
+  participants: [{
     type: mongoose.Schema.Types.ObjectId,
-    ref: 'Group',
-    required: true
-  },
-  splitBetween: [{
-    user: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'User',
-      required: true
-    },
-    amount: {
-      type: Number,
-      required: true,
-      min: 0
-    }
+    ref: 'User'
   }],
-  category: {
-    type: String,
-    enum: ['food', 'transport', 'entertainment', 'utilities', 'shopping', 'other'],
-    default: 'other'
-  },
-  date: {
-    type: Date,
-    default: Date.now
-  },
   createdAt: {
     type: Date,
     default: Date.now

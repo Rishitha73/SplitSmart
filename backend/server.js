@@ -18,9 +18,9 @@ app.use(express.urlencoded({ extended: true }));
 
 // Routes
 app.use('/api/auth', require('./routes/auth'));
-app.use('/api/users', require('./routes/users'));
 app.use('/api/groups', require('./routes/groups'));
-app.use('/api/expenses', require('./routes/expenses'));
+app.use('/api/groups', require('./routes/expenses'));
+app.use('/api/groups', require('./routes/splits'));
 
 // Health check
 app.get('/api/health', (req, res) => {

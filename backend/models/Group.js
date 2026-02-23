@@ -3,34 +3,15 @@ const mongoose = require('mongoose');
 const groupSchema = new mongoose.Schema({
   name: {
     type: String,
-    required: [true, 'Please provide a group name'],
-    trim: true
-  },
-  description: {
-    type: String,
-    trim: true,
-    default: ''
+    required: true
   },
   members: [{
-    user: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'User',
-      required: true
-    },
-    role: {
-      type: String,
-      enum: ['admin', 'member'],
-      default: 'member'
-    }
-  }],
-  expenses: [{
     type: mongoose.Schema.Types.ObjectId,
-    ref: 'Expense'
+    ref: 'User'
   }],
   createdBy: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: 'User',
-    required: true
+    ref: 'User'
   },
   createdAt: {
     type: Date,
