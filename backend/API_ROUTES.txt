@@ -1,5 +1,5 @@
 ===============================================
-SPLITSMART API ROUTES
+SPLITSMART API ROUTES - MVP
 ===============================================
 Base URL: http://localhost:5000
 
@@ -7,143 +7,94 @@ Base URL: http://localhost:5000
 AUTH ROUTES (/api/auth)
 ===============================================
 
-1. POST /api/auth/register
-   - Description: Register a new user
+1. POST /api/auth/signup
+   - Description: Signup a new user
    - Access: Public
-   - Body: { "username": "string", "email": "string", "password": "string" }
-   - Returns: user data + JWT token
+   - Body: { "name": "string", "email": "string", "password": "string" }
+   - Returns: { success, token, user: { id, name, email } }
 
 2. POST /api/auth/login
    - Description: Login user
    - Access: Public
    - Body: { "email": "string", "password": "string" }
-   - Returns: user data + JWT token
+   - Returns: { success, token, user: { id, name, email } }
 
 3. GET /api/auth/me
    - Description: Get current logged-in user
    - Access: Private (requires token)
    - Headers: Authorization: Bearer <token>
-   - Returns: current user data
-
-===============================================
-USER ROUTES (/api/users)
-===============================================
-
-4. POST /api/users
-   - Description: Create a new user (without token)
-   - Access: Public
-   - Body: { "username": "string", "email": "string", "password": "string" }
-   - Returns: user data (no token)
-
-5. GET /api/users
-   - Description: Get all users
-   - Access: Private (requires token)
-   - Headers: Authorization: Bearer <token>
-   - Returns: array of all users
-
-6. GET /api/users/:id
-   - Description: Get user by ID
-   - Access: Private (requires token)
-   - Headers: Authorization: Bearer <token>
-   - Returns: single user data
-
-7. PUT /api/users/:id
-   - Description: Update user profile
-   - Access: Private (requires token, own profile only)
-   - Headers: Authorization: Bearer <token>
-   - Body: { "username": "string", "email": "string", "avatar": "string" }
-   - Returns: updated user data
+   - Returns: { success, data: user }
 
 ===============================================
 GROUP ROUTES (/api/groups)
 ===============================================
 
-8. POST /api/groups
+4. POST /api/groups
    - Description: Create a new group
    - Access: Private (requires token)
    - Headers: Authorization: Bearer <token>
-   - Body: { "name": "string", "description": "string", "members": [userId] }
-   - Returns: created group data
+   - Body: { "name": "string" }
+   - Returns: { success, data: group }
 
-9. GET /api/groups
-   - Description: Get all groups for logged-in user
+5. GET /api/groups
+   - Description: Get my groups
    - Access: Private (requires token)
    - Headers: Authorization: Bearer <token>
-   - Returns: array of user's groups
+   - Returns: { success, data: [{ _id, name, membersCount }] }
 
-10. GET /api/groups/:id
-    - Description: Get single group by ID
-    - Access: Private (requires token)
-    - Headers: Authorization: Bearer <token>
-    - Returns: group data with members
-
-11. PUT /api/groups/:id
-    - Description: Update group details
-    - Access: Private (requires token)
-    - Headers: Authorization: Bearer <token>
-    - Body: { "name": "string", "description": "string" }
-    - Returns: updated group data
-
-12. DELETE /api/groups/:id
-    - Description: Delete a group
-    - Access: Private (requires token)
-    - Headers: Authorization: Bearer <token>
-    - Returns: success message
-
-13. POST /api/groups/:id/members
-    - Description: Add a member to group
-    - Access: Private (requires token)
-    - Headers: Authorization: Bearer <token>
-    - Body: { "userId": "string" }
-    - Returns: updated group data
+6. POST /api/groups/:id/members
+   - Description: Add a member to group by email
+   - Access: Private (requires token)
+   - Headers: Authorization: Bearer <token>
+   - Body: { "email": "string" }
+   - Returns: { success, data: group }
 
 ===============================================
-EXPENSE ROUTES (/api/expenses)
+EXPENSE ROUTES (/api/groups)
 ===============================================
 
-14. POST /api/expenses
-    - Description: Create a new expense
-    - Access: Private (requires token)
-    - Headers: Authorization: Bearer <token>
-    - Body: { "groupId": "string", "description": "string", "amount": number, "paidBy": "userId", "splitAmong": [userId] }
-    - Returns: created expense data
+7. POST /api/groups/:groupId/expenses
+   - Description: Add an expense to a group
+   - Access: Private (requires token)
+   - Headers: Authorization: Bearer <token>
+   - Body: { "description": "string", "amount": number, "participants": ["userId"] or "all" }
+   - Returns: { success, data: expense }
+   - Notes: 
+     * participants = "all" splits among all group members
+     * paidBy is automatically set to logged-in user
+     * amount must be > 0
 
-15. GET /api/expenses/group/:groupId
-    - Description: Get all expenses for a group
-    - Access: Private (requires token)
-    - Headers: Authorization: Bearer <token>
-    - Returns: array of group expenses
+8. GET /api/groups/:groupId/expenses
+   - Description: Get all expenses for a group
+   - Access: Private (requires token)
+   - Headers: Authorization: Bearer <token>
+   - Returns: { success, data: [expenses] }
+   - Notes: Expenses are sorted by createdAt (newest first), with paidBy and participants populated
 
-16. GET /api/expenses/balance/:groupId
-    - Description: Get balance/settlement for a group
-    - Access: Private (requires token)
-    - Headers: Authorization: Bearer <token>
-    - Returns: balance data and who owes whom
+===============================================
+SPLIT ROUTES (/api/groups)
+===============================================
 
-17. GET /api/expenses/:id
-    - Description: Get single expense by ID
-    - Access: Private (requires token)
-    - Headers: Authorization: Bearer <token>
-    - Returns: expense data
-
-18. PUT /api/expenses/:id
-    - Description: Update an expense
-    - Access: Private (requires token)
-    - Headers: Authorization: Bearer <token>
-    - Body: { "description": "string", "amount": number, "splitAmong": [userId] }
-    - Returns: updated expense data
-
-19. DELETE /api/expenses/:id
-    - Description: Delete an expense
-    - Access: Private (requires token)
-    - Headers: Authorization: Bearer <token>
-    - Returns: success message
+9. GET /api/groups/:groupId/splits
+   - Description: Get balances and settlement suggestions for a group
+   - Access: Private (requires token)
+   - Headers: Authorization: Bearer <token>
+   - Returns: { 
+       success, 
+       data: {
+         balances: { userId: netAmount, ... },
+         settlements: [{ from: {id, name}, to: {id, name}, amount }]
+       }
+     }
+   - Notes:
+     * balances: positive = they are owed, negative = they owe
+     * settlements: minimal payment suggestions using greedy algorithm
 
 ===============================================
 HEALTH CHECK
 ===============================================
 
-20. GET /api/health
+10. GET /api/health
     - Description: Check if API is running
     - Access: Public
     - Returns: { "status": "OK", "message": "SplitSmart API is running" }
@@ -157,9 +108,28 @@ For protected routes (marked as "Private"), include the JWT token in headers:
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 
 You get the token from:
-- POST /api/auth/register
+- POST /api/auth/signup
 - POST /api/auth/login
 
+Token expires in 30 days.
+
 ===============================================
-TOTAL ROUTES: 20
+EXAMPLE FLOWS
 ===============================================
+
+1. Signup & Create Group:
+   POST /api/auth/signup → get token
+   POST /api/groups with token → create group
+
+2. Add Members & Expenses:
+   POST /api/groups/:id/members → add member by email
+   POST /api/groups/:groupId/expenses → add expense
+
+3. View Balances:
+   GET /api/groups/:groupId/expenses → see all expenses
+   GET /api/groups/:groupId/splits → see who owes whom
+
+===============================================
+TOTAL ROUTES: 10 (MVP)
+===============================================
+
