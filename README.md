@@ -14,8 +14,96 @@ SplitSmart/
 │   ├── routes/       # API routes
 │   ├── server.js     # Entry point
 │   └── package.json  # Dependencies
-└── frontend/         # React frontend (coming soon)
-```
+└── frontend/
+   ├─ .gitignore
+   ├─ README.md
+   ├─ index.html
+   ├─ package-lock.json
+   ├─ package.json
+   ├─ vite.config.js
+   ├─ eslint.config.js
+   ├─ public/
+   │  ├─ index.html
+   │  └─ vite.svg
+   └─ src/
+      ├─ index.js
+      ├─ main.jsx
+      ├─ App.jsx
+      ├─ App.css
+      ├─ index.css
+      ├─ assets/
+      │  └─ react.svg
+      ├─ components/
+      │  ├─ auth/
+      │  │  ├─ Login.jsx
+      │  │  ├─ Register.jsx
+      │  │  ├─ PrivateRoute.jsx
+      │  │  └─ Auth.css
+      │  ├─ balances/
+      │  │  ├─ BalanceSummary.jsx
+      │  │  ├─ DebtList.jsx
+      │  │  ├─ Settlement.jsx
+      │  │  └─ Balances.css
+      │  ├─ common/
+      │  │  ├─ Button.jsx
+      │  │  ├─ Input.jsx
+      │  │  ├─ Loading.jsx
+      │  │  ├─ Modal.jsx
+      │  │  └─ Common.css
+      │  ├─ layout/
+      │  │  ├─ Navbar.jsx
+      │  │  ├─ Sidebar.jsx
+      │  │  └─ Layout.css
+      │  ├─ expenses/
+      │  │  ├─ AddExpense.jsx
+      │  │  ├─ ExpenseItem.jsx
+      │  │  ├─ ExpenseList.jsx
+      │  │  ├─ MonthlyExpenses.jsx
+      │  │  ├─ SplitCalculator.jsx
+      │  │  ├─ SplitOptions.jsx
+      │  │  └─ Expenses.css
+      │  └─ groups/
+      │     ├─ CreateGroup.jsx
+      │     ├─ GroupCard.jsx
+      │     ├─ GroupList.jsx
+      │     ├─ JoinGroup.jsx
+      │     └─ Groups.css
+      ├─ contexts/
+      │  ├─ AuthContext.jsx
+      │  ├─ ExpenseContext.jsx
+      │  └─ GroupContext.jsx
+      ├─ hooks/
+      │  ├─ useAuth.js
+      │  ├─ useDebounce.js
+      │  ├─ useExpenses.js
+      │  ├─ useGroups.js
+      │  └─ useLocalStorage.js
+      ├─ pages/
+      │  ├─ Dashboard.jsx
+      │  ├─ Dashboard.css
+      │  ├─ LandingPage.jsx
+      │  ├─ LandingPage.css
+      │  ├─ BalancesPage.jsx
+      │  ├─ BalancesPage.css
+      │  ├─ ExpensesPage.jsx
+      │  ├─ ExpensesPage.css
+      │  ├─ GroupPage.jsx
+      │  ├─ GroupPage.css
+      │  ├─ SettingsPage.jsx
+      │  └─ SettingsPage.css
+      ├─ services/
+      │  ├─ api.js
+      │  ├─ authService.js
+      │  ├─ expenseService.js
+      │  └─ groupService.js
+      ├─ styles/
+      │  ├─ global.css
+      │  └─ variables.css
+      └─ utils/
+         ├─ calculations.js
+         ├─ constants.js
+         ├─ formatters.js
+         └─ validators.js
 
 ## Getting Started
 
