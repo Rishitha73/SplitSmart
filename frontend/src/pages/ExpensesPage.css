@@ -1,0 +1,19 @@
+.expenses-page {
+  padding: 20px;
+}
+
+.expenses-page-header {
+  margin-bottom: 24px;
+}
+
+.expenses-page-header h2 {
+  margin: 0 0 8px;
+  color: #333;
+  font-size: 24px;
+}
+
+.expenses-page-subtitle {
+  margin: 0;
+  color: #666;
+  font-size: 14px;
+}

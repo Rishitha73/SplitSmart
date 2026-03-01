@@ -1,0 +1,19 @@
+.balances-page {
+  padding: 20px;
+}
+
+.balances-page-header {
+  margin-bottom: 24px;
+}
+
+.balances-page-header h2 {
+  margin: 0 0 8px;
+  color: #333;
+  font-size: 24px;
+}
+
+.balances-page-subtitle {
+  margin: 0;
+  color: #666;
+  font-size: 14px;
+}
